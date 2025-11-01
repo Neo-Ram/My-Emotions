@@ -1,18 +1,54 @@
-import { NavLink } from "react-router-dom"
-import styles from './Sidebar.module.css'
+import { NavLink } from "react-router-dom";
+import styles from "./Sidebar.module.css";
+
 function Sidebar() {
-    return (
-        <nav className={styles.sidebar}>
-            <p>Aqui habra una imagen</p>
-            <NavLink to="Dashboard"
-                className={({ isActive }) => isActive ? styles.active : undefined}>Inicio</NavLink>
-            <NavLink to="Pacientes"
-                className={({ isActive }) => isActive ? styles.active : undefined}>Pacientes</NavLink>
-            <NavLink to="Recursos"
-                className={({ isActive }) => isActive ? styles.active : undefined}>Recursos</NavLink>
-            <NavLink to="Tareas"
-                className={({ isActive }) => isActive ? styles.active : undefined}>Tareas</NavLink>
-        </nav>
-    )
+  return (
+    <nav className={styles.sidebar}>
+      <img src="/src/assets/imgMy.png" alt="My Emotions" />
+      <NavLink
+        to="Dashboard"
+        className={({ isActive }) => (isActive ? styles.active : undefined)}
+      >
+        {" "}
+        <img src="/src/assets/BxsDashboard.svg" alt="Dashboard" />
+        Dashboard
+      </NavLink>
+      <NavLink
+        to="Pacientes"
+        className={({ isActive }) => (isActive ? styles.active : undefined)}
+      >
+        {" "}
+        <img src="/src/assets/HealthiconsPerson.svg" alt="Pacientes" />
+        Pacientes
+      </NavLink>
+      <NavLink
+        to="Recursos"
+        className={({ isActive }) => (isActive ? styles.active : undefined)}
+      >
+        {" "}
+        <img src="/src/assets/FamiconsDocuments.svg" alt="Recursos" />
+        Recursos
+      </NavLink>
+      <NavLink
+        to="Tareas"
+        className={({ isActive }) => (isActive ? styles.active : undefined)}
+      >
+        {" "}
+        <img src="/src/assets/Fa7SolidTasks.svg" alt="Tareas" />
+        Tareas
+      </NavLink>
+      <NavLink
+        to="Configuracion"
+        className={({ isActive }) => (isActive ? styles.active : undefined)}
+      >
+        {" "}
+        <img
+          src="/src/assets/MaterialSymbolsSettings.svg"
+          alt="Configuracion"
+        />
+        Configuración
+      </NavLink>
+    </nav>
+  );
 }
-export default Sidebar
+export default Sidebar;
