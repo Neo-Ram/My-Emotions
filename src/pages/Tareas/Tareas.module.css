@@ -1,0 +1,265 @@
+.container {
+  padding: 20px;
+  background-color: #f9f9f9;
+  min-height: 100vh;
+}
+
+.top {
+  background-color: #fff;
+  border-radius: 10px;
+  padding: 20px;
+  margin-bottom: 20px;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+  border-left: 4px solid #3a3a3a;
+}
+
+.top h1 {
+  margin: 0 0 8px 0;
+  color: #3a3a3a;
+  font-size: 28px;
+}
+
+.top p {
+  margin: 0;
+  color: #666;
+  font-size: 14px;
+}
+
+.submenu {
+  display: flex;
+  padding: 15px;
+  gap: 15px;
+  background-color: #fff;
+  border-radius: 10px;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+  margin-bottom: 20px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.submenu input {
+  border-radius: 8px;
+  border: 1px solid #ccc;
+  padding: 10px 12px;
+  flex: 1;
+  min-width: 200px;
+  color: #3a3a3a;
+  transition: border-color 0.3s ease;
+}
+
+.submenu input:focus {
+  outline: none;
+  border-color: #3a3a3a;
+}
+
+.submenu button {
+  background-color: #fff;
+  border-radius: 8px;
+  color: #3a3a3a;
+  border: 1px solid #ccc;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+  transition: all 0.3s ease;
+  cursor: pointer;
+  padding: 10px 20px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.submenu button:hover {
+  background-color: #f1f1f1;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.15);
+}
+
+.filterTabs {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 20px;
+  padding: 15px;
+  background-color: #fff;
+  border-radius: 10px;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+  flex-wrap: wrap;
+}
+
+.filterTabs button {
+  background-color: #fff;
+  border: 1px solid #ccc;
+  border-radius: 20px;
+  padding: 8px 16px;
+  color: #3a3a3a;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.filterTabs button:hover {
+  background-color: #f1f1f1;
+  border-color: #3a3a3a;
+}
+
+.filterTabs button.active {
+  background-color: #3a3a3a;
+  color: #fff;
+  border-color: #3a3a3a;
+}
+
+.tasksList {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 20px;
+}
+
+.filterTabs button {
+  background-color: #fff;
+  border: 1px solid #ccc;
+  border-radius: 20px;
+  padding: 8px 16px;
+  color: #3a3a3a;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.filterTabs button:hover {
+  background-color: #f1f1f1;
+  border-color: #3a3a3a;
+}
+
+.filterTabs button.active {
+  background-color: #3a3a3a;
+  color: #fff;
+  border-color: #3a3a3a;
+}
+
+.filterTabs button.blue.active {
+  background-color: #3b82f6;
+  border-color: #3b82f6;
+  color: #fff;
+}
+
+.filterTabs button.yellow.active {
+  background-color: #fbbf24;
+  border-color: #fbbf24;
+  color: #fff;
+}
+
+.filterTabs button.red.active {
+  background-color: #ef4444;
+  border-color: #ef4444;
+  color: #fff;
+}
+
+.tasksList {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 20px;
+}
+
+.taskCard {
+  border-left: 4px solid #ccc;
+  border-radius: 10px;
+  padding: 20px;
+  background-color: #fff;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+  transition: all 0.3s ease;
+  display: flex;
+  flex-direction: column;
+}
+
+.taskCard:hover {
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  transform: translateY(-2px);
+}
+
+.taskCard.recomendada {
+  border-left-color: #3b82f6;
+}
+
+.taskCard.obligatoria {
+  border-left-color: #fbbf24;
+}
+
+.taskCard.critica {
+  border-left-color: #ef4444;
+}
+
+.taskHeader {
+  margin-bottom: 15px;
+  padding-bottom: 15px;
+  border-bottom: 1px solid #eee;
+}
+
+.taskTitle {
+  margin: 0 0 5px 0;
+  color: #3a3a3a;
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.taskDescription {
+  margin: 0;
+  color: #666;
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.taskStatus {
+  display: inline-block;
+  padding: 4px 12px;
+  border-radius: 12px;
+  font-size: 12px;
+  font-weight: 600;
+  margin-top: 8px;
+}
+
+.taskStatus.recomendada {
+  background-color: #dbeafe;
+  color: #1e40af;
+}
+
+.taskStatus.obligatoria {
+  background-color: #fef3c7;
+  color: #92400e;
+}
+
+.taskStatus.critica {
+  background-color: #fee2e2;
+  color: #991b1b;
+}
+
+.taskActions {
+  display: flex;
+  gap: 10px;
+  margin-top: auto;
+  padding-top: 15px;
+}
+
+.taskActions button {
+  flex: 1;
+  background-color: #fff;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  padding: 10px;
+  color: #3a3a3a;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  font-weight: 500;
+  font-size: 14px;
+}
+
+.taskActions button:hover {
+  background-color: #f1f1f1;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+}
+
+.emptyState {
+  text-align: center;
+  padding: 40px 20px;
+  color: #666;
+}
+
+.emptyState p {
+  font-size: 16px;
+}

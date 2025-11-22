@@ -1,0 +1,217 @@
+.container {
+  padding: 20px;
+  background-color: #f9f9f9;
+  min-height: 100vh;
+}
+
+.top {
+  background-color: #fff;
+  border-radius: 10px;
+  padding: 20px;
+  margin-bottom: 20px;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+  border-left: 4px solid #3a3a3a;
+}
+
+.top h1 {
+  margin: 0 0 8px 0;
+  color: #3a3a3a;
+  font-size: 28px;
+}
+
+.top p {
+  margin: 0;
+  color: #666;
+  font-size: 14px;
+}
+
+.submenu {
+  display: flex;
+  padding: 15px;
+  gap: 15px;
+  background-color: #fff;
+  border-radius: 10px;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+  margin-bottom: 20px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.submenu input {
+  border-radius: 8px;
+  border: 1px solid #ccc;
+  padding: 10px 12px;
+  flex: 1;
+  min-width: 200px;
+  color: #3a3a3a;
+  transition: border-color 0.3s ease;
+}
+
+.submenu input:focus {
+  outline: none;
+  border-color: #3a3a3a;
+}
+
+.submenu button {
+  background-color: #fff;
+  border-radius: 8px;
+  color: #3a3a3a;
+  border: 1px solid #ccc;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+  transition: all 0.3s ease;
+  cursor: pointer;
+  padding: 10px 20px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.submenu button:hover {
+  background-color: #f1f1f1;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.15);
+}
+
+.submenu select {
+  border-radius: 8px;
+  border: 1px solid #ccc;
+  padding: 10px 12px;
+  cursor: pointer;
+  color: #3a3a3a;
+  background-color: #fff;
+  transition: border-color 0.3s ease;
+}
+
+.submenu select:focus {
+  outline: none;
+  border-color: #3a3a3a;
+}
+
+.filterTabs {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 20px;
+  padding: 15px;
+  background-color: #fff;
+  border-radius: 10px;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+  flex-wrap: wrap;
+}
+
+.filterTabs button {
+  background-color: #fff;
+  border: 1px solid #ccc;
+  border-radius: 20px;
+  padding: 8px 16px;
+  color: #3a3a3a;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.filterTabs button:hover {
+  background-color: #f1f1f1;
+  border-color: #3a3a3a;
+}
+
+.filterTabs button.active {
+  background-color: #3a3a3a;
+  color: #fff;
+  border-color: #3a3a3a;
+}
+
+.resourcesList {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 20px;
+}
+
+.resourcesCard {
+  border: 1px solid #ccc;
+  border-radius: 10px;
+  padding: 20px;
+  background-color: #fff;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+  transition: all 0.3s ease;
+  display: flex;
+  flex-direction: column;
+}
+
+.resourcesCard:hover {
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  transform: translateY(-2px);
+}
+
+.resourcesCard h3 {
+  margin: 0 0 10px 0;
+  color: #3a3a3a;
+  font-size: 18px;
+}
+
+.resourcesCard p {
+  margin: 5px 0;
+  color: #666;
+  font-size: 14px;
+}
+
+.resourcesCard .category {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  margin: 10px 0;
+  font-size: 13px;
+}
+
+.resourcesCard .category img {
+  width: 16px;
+  height: 16px;
+}
+
+.categoryBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 12px;
+  border-radius: 12px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.categoryBadge.libros {
+  background-color: #d1fae5;
+  color: #065f46;
+}
+
+.categoryBadge.videos {
+  background-color: #e9d5ff;
+  color: #5b21b6;
+}
+
+.categoryBadge.artículos {
+  background-color: #fed7aa;
+  color: #92400e;
+}
+
+.options {
+  display: flex;
+  gap: 10px;
+  margin-top: auto;
+  padding-top: 15px;
+}
+
+.options button {
+  flex: 1;
+  background-color: #fff;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  padding: 10px;
+  color: #3a3a3a;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  font-weight: 500;
+  font-size: 14px;
+}
+
+.options button:hover {
+  background-color: #f1f1f1;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+}
