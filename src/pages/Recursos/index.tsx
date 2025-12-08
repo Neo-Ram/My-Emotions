@@ -1,9 +1,11 @@
 import { useState } from "react";
 import styles from "./Recursos.module.css";
+import DetailModal from "../../components/DetailModal";
 
 function Recursos() {
   const [activeFilter, setActiveFilter] = useState("todos");
   const [searchTerm, setSearchTerm] = useState("");
+  const [isDetailModalOpen, setIsDetailModalOpen] = useState(false);
 
   // Datos de ejemplo
   const recursos = [
@@ -100,12 +102,22 @@ function Recursos() {
               </span>
             </div>
             <div className={styles.options}>
-              <button>✏️ Editar</button>
-              <button>➕ Asignar</button>
+              <button onClick={() => setIsDetailModalOpen(true)}>Editar</button>
+              <button>Eliminar</button>
             </div>
           </div>
         ))}
       </div>
+
+      {/* Modal dinamico: se muestra cuando isDetailModalOpen es true */}
+      <DetailModal
+        isOpen={isDetailModalOpen}
+        onClose={() => setIsDetailModalOpen(false)}
+      >
+        {/* Aqui va lo que quieras mostrar dentro del modal */}
+        <h2>Editar Recurso</h2>
+        <p>Pon aqui el formulario o contenido que necesites</p>
+      </DetailModal>
     </div>
   );
 }

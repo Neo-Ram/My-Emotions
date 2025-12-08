@@ -1,5 +1,6 @@
 import { useState } from "react";
 import styles from "./Tareas.module.css";
+import DetailModal from "../../components/DetailModal";
 
 type TipoType = "todas" | "recomendada" | "obligatoria" | "critica";
 
@@ -13,6 +14,7 @@ interface Tarea {
 function Tareas() {
   const [activeFilter, setActiveFilter] = useState<TipoType>("todas");
   const [searchTerm, setSearchTerm] = useState("");
+  const [isDetailModalOpen, setIsDetailModalOpen] = useState(false);
 
   // Datos de ejemplo
   const tareas: Tarea[] = [
@@ -137,8 +139,10 @@ function Tareas() {
               </div>
 
               <div className={styles.taskActions}>
-                <button>✏️ Editar</button>
-                <button>🗑️ Eliminar</button>
+                <button onClick={() => setIsDetailModalOpen(true)}>
+                  Editar
+                </button>
+                <button>Eliminar</button>
               </div>
             </div>
           ))}
@@ -150,6 +154,15 @@ function Tareas() {
           </p>
         </div>
       )}
+
+      {/* Modal dinamico para editar tareas */}
+      <DetailModal
+        isOpen={isDetailModalOpen}
+        onClose={() => setIsDetailModalOpen(false)}
+      >
+        <h2>Editar Tarea</h2>
+        <p>Pon aqui el formulario o contenido que necesites</p>
+      </DetailModal>
     </div>
   );
 }

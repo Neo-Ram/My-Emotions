@@ -1,5 +1,6 @@
 import { useState } from "react";
 import styles from "./Pacientes.module.css";
+import DetailModal from "../../components/DetailModal";
 
 type GravedadType = "blue" | "yellow" | "orange" | "red" | "todos";
 
@@ -16,6 +17,7 @@ interface Paciente {
 function Pacientes() {
   const [activeFilter, setActiveFilter] = useState<GravedadType>("todos");
   const [searchTerm, setSearchTerm] = useState("");
+  const [isDetailModalOpen, setIsDetailModalOpen] = useState(false);
 
   // Datos de ejemplo
   const pacientes: Paciente[] = [
@@ -153,8 +155,12 @@ function Pacientes() {
               </div>
 
               <div className={styles.patientActions}>
-                <button>✏️ Editar</button>
-                <button>📚 Asignar Recursos</button>
+                <button onClick={() => setIsDetailModalOpen(true)}>
+                  Ver detalles
+                </button>
+                <button onClick={() => setIsDetailModalOpen(true)}>
+                  Asignar Recursos
+                </button>
               </div>
             </div>
           ))}
@@ -166,6 +172,15 @@ function Pacientes() {
           </p>
         </div>
       )}
+
+      {/* Modal dinamico para ver detalles o asignar recursos */}
+      <DetailModal
+        isOpen={isDetailModalOpen}
+        onClose={() => setIsDetailModalOpen(false)}
+      >
+        <h2>Detalles del Paciente</h2>
+        <p>Pon aqui el formulario o contenido que necesites</p>
+      </DetailModal>
     </div>
   );
 }

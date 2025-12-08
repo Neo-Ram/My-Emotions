@@ -1,14 +1,11 @@
-import { Routes, Route } from 'react-router-dom'
-import './App.css'
-import Login from './pages/Login'
-import MainLayout from './layouts/MainLayout'
-import Dashboard from './pages/Dashboard'
-import Pacientes from './pages/Pacientes'
-import Recursos from './pages/Recursos'
-import Tareas from './pages/Tareas'
+import { Routes, Route } from "react-router-dom";
+import Login from "./pages/Login";
+import MainLayout from "./layouts/MainLayout";
+import Dashboard from "./pages/Dashboard";
+import Pacientes from "./pages/Pacientes";
+import Recursos from "./pages/Recursos";
+import Tareas from "./pages/Tareas";
 function App() {
- 
-
   return (
     <>
       <Routes>
@@ -22,7 +19,7 @@ function App() {
         </Route>
       </Routes>
     </>
-  )
+  );
 }
 
-export default App
+export default App;

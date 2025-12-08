@@ -6,7 +6,7 @@ function Sidebar() {
     <nav className={styles.sidebar}>
       <img src="/src/assets/imgMy.png" alt="My Emotions" />
       <NavLink
-        to="Dashboard"
+        to="/Home/Dashboard"
         className={({ isActive }) => (isActive ? styles.active : undefined)}
       >
         {" "}
@@ -14,7 +14,7 @@ function Sidebar() {
         Dashboard
       </NavLink>
       <NavLink
-        to="Pacientes"
+        to="/Home/Pacientes"
         className={({ isActive }) => (isActive ? styles.active : undefined)}
       >
         {" "}
@@ -22,7 +22,7 @@ function Sidebar() {
         Pacientes
       </NavLink>
       <NavLink
-        to="Recursos"
+        to="/Home/Recursos"
         className={({ isActive }) => (isActive ? styles.active : undefined)}
       >
         {" "}
@@ -30,7 +30,7 @@ function Sidebar() {
         Recursos
       </NavLink>
       <NavLink
-        to="Tareas"
+        to="/Home/Tareas"
         className={({ isActive }) => (isActive ? styles.active : undefined)}
       >
         {" "}
