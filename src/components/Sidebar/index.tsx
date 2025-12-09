@@ -1,7 +1,20 @@
-import { NavLink } from "react-router-dom";
+import { NavLink, useNavigate } from "react-router-dom";
+import { useAuth } from "../../context/AuthContext";
 import styles from "./Sidebar.module.css";
 
 function Sidebar() {
+  const navigate = useNavigate();
+  const { signOut } = useAuth();
+
+  const handleLogout = async () => {
+    try {
+      await signOut();
+      navigate("/");
+    } catch (error) {
+      console.error("Error al cerrar sesión:", error);
+    }
+  };
+
   return (
     <nav className={styles.sidebar}>
       <img src="/vibrauralogin.gif" alt="Vibraura" />
@@ -46,8 +59,12 @@ function Sidebar() {
           src="/src/assets/MaterialSymbolsSettings.svg"
           alt="Configuracion"
         />
-        Configuración
+        Configuración
       </NavLink>
+      <button onClick={handleLogout} className={styles.logoutButton}>
+        <img src="/src/assets/SolarLogout2Linear.svg" alt="Logout" />
+        Cerrar sesión
+      </button>
     </nav>
   );
 }
