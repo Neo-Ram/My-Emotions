@@ -4,7 +4,7 @@ import styles from "./Sidebar.module.css";
 function Sidebar() {
   return (
     <nav className={styles.sidebar}>
-      <img src="/src/assets/imgMy.png" alt="My Emotions" />
+      <img src="/vibrauralogin.gif" alt="Vibraura" />
       <NavLink
         to="/Home/Dashboard"
         className={({ isActive }) => (isActive ? styles.active : undefined)}
