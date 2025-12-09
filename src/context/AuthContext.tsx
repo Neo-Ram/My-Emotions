@@ -18,6 +18,45 @@ interface AuthContextType {
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
+// Función para generar código aleatorio de 6 caracteres
+const generateInviteCode = (): string => {
+  const characters =
+    "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
+  let code = "";
+  for (let i = 0; i < 6; i++) {
+    code += characters.charAt(Math.floor(Math.random() * characters.length));
+  }
+  return code;
+};
+
+// Función para generar un código único (valida que no exista en la BD)
+const generateUniqueInviteCode = async (): Promise<string> => {
+  let inviteCode = generateInviteCode();
+  let codeExists = true;
+
+  while (codeExists) {
+    // Verificar si el código ya existe en la base de datos
+    const { data, error } = await supabase
+      .from("psychologist_profiles")
+      .select("invite_code")
+      .eq("invite_code", inviteCode)
+      .single();
+
+    if (error && error.code === "PGRST116") {
+      // PGRST116 significa que no se encontró el código (lo que queremos)
+      codeExists = false;
+    } else if (data) {
+      // El código ya existe, generar uno nuevo
+      inviteCode = generateInviteCode();
+    } else if (error && error.code !== "PGRST116") {
+      // Si hay otro error, lanzarlo
+      throw error;
+    }
+  }
+
+  return inviteCode;
+};
+
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [session, setSession] = useState<Session | null>(null);
@@ -57,6 +96,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     if (authError) throw authError;
 
     if (authData.user) {
+      // Generar código de invitación único
+      const inviteCode = await generateUniqueInviteCode();
+
       // Crear perfil en psychologist_profiles
       const { error: profileError } = await supabase
         .from("psychologist_profiles")
@@ -65,6 +107,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
             id: authData.user.id,
             full_name: fullName,
             specialty: specialty || null,
+            invite_code: inviteCode,
           },
         ]);
 

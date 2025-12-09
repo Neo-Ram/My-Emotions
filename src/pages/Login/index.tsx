@@ -23,10 +23,17 @@ function Login() {
     try {
       if (isRegister) {
         await signUp(email, password, fullName, specialty);
+        // Mostrar mensaje de éxito y cambiar a login
+        setIsRegister(false);
+        setEmail("");
+        setPassword("");
+        setFullName("");
+        setSpecialty("");
+        setError(""); // Limpiar errores previos
       } else {
         await signIn(email, password);
+        navigate("/Home/Dashboard");
       }
-      navigate("/Home/Dashboard");
     } catch (err: unknown) {
       if (err instanceof Error) {
         setError(err.message);
