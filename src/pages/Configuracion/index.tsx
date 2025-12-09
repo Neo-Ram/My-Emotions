@@ -85,7 +85,7 @@ function Configuracion() {
       <div className={styles.profileCard}>
         <div className={styles.avatarSection}>
           <img
-            src="/avatarpsico.gif"
+            src="/simon.jpg"
             alt="Avatar del psicólogo"
             className={styles.avatar}
           />
