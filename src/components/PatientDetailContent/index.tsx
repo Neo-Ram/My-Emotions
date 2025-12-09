@@ -7,6 +7,11 @@ import {
   Radar,
   Tooltip,
   ResponsiveContainer,
+  LineChart,
+  CartesianGrid,
+  XAxis,
+  YAxis,
+  Line,
 } from "recharts";
 import { useAuth } from "../../context/AuthContext";
 import { supabase } from "../../services/supabaseClient";
@@ -18,6 +23,13 @@ interface PatientStats {
   stat_energy: number;
   stat_social: number;
   stat_mood: number;
+}
+
+interface MoodEntry {
+  decimalTime: number;
+  displayTime: string;
+  score: number;
+  reason?: string;
 }
 
 interface PatientDetailContentProps {
@@ -46,6 +58,52 @@ function PatientDetailContent({
   const [notes, setNotes] = useState("");
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [moodData, setMoodData] = useState<MoodEntry[]>([]);
+
+  // Función para obtener el color basado en el score
+  const getColorFromScore = (score: number): string => {
+    if (score <= 20) {
+      return "#FF0000"; // Rojo
+    } else if (score <= 40) {
+      return "#FF9900"; // Naranja
+    } else if (score <= 60) {
+      return "#FFFF00"; // Amarillo
+    } else if (score <= 80) {
+      return "#0066FF"; // Azul
+    } else {
+      return "#00CC00"; // Verde
+    }
+  };
+
+  // Custom tooltip for mood tracker chart
+  const CustomTooltip = ({ active, payload }: any) => {
+    if (active && payload && payload.length) {
+      const data = payload[0].payload;
+      return (
+        <div
+          style={{
+            backgroundColor: "#fff",
+            padding: "10px",
+            border: "1px solid #ccc",
+            borderRadius: "8px",
+          }}
+        >
+          <p style={{ fontWeight: "bold", margin: 0 }}>
+            Hora: {data.displayTime}
+          </p>
+          <p style={{ margin: 0, color: getColorFromScore(data.score) }}>
+            Score: {data.score}%
+          </p>
+          {data.reason && (
+            <p style={{ fontSize: "12px", color: "#666", marginTop: 5 }}>
+              "{data.reason}"
+            </p>
+          )}
+        </div>
+      );
+    }
+    return null;
+  };
 
   useEffect(() => {
     const fetchPatientStats = async () => {
@@ -83,6 +141,59 @@ function PatientDetailContent({
     };
 
     fetchPatientStats();
+  }, [patientId]);
+
+  // Obtener datos del mood tracker del día de hoy
+  useEffect(() => {
+    const fetchMoodData = async () => {
+      try {
+        const today = new Date().toISOString().split("T")[0];
+
+        const { data: moodEntries, error: moodError } = await supabase
+          .from("mood_tracker")
+          .select("created_at, sentiment_score, reason")
+          .eq("user_id", patientId)
+          .eq("created_at_date", today)
+          .order("created_at", { ascending: true });
+
+        if (moodError) throw moodError;
+
+        if (moodEntries && moodEntries.length > 0) {
+          // Transformamos cada registro a un formato que la gráfica numérica entienda
+          const formattedData = moodEntries.map((entry) => {
+            const date = new Date(entry.created_at);
+
+            // Usamos UTC para mantener tu corrección de horario anterior
+            const hour = date.getUTCHours();
+            const minute = date.getUTCMinutes();
+
+            // CONVERSIÓN MÁGICA: Hora Decimal (ej: 13:30 -> 13.5)
+            // Esto permite que el punto se dibuje a la mitad de la hora
+            const decimalTime = hour + minute / 60;
+
+            // Formateamos la hora bonita para el Tooltip (ej: "13:05")
+            const timeString = `${hour.toString().padStart(2, "0")}:${minute
+              .toString()
+              .padStart(2, "0")}`;
+
+            return {
+              decimalTime: decimalTime,
+              displayTime: timeString,
+              score: entry.sentiment_score,
+              reason: entry.reason,
+            };
+          });
+
+          setMoodData(formattedData);
+        } else {
+          setMoodData([]);
+        }
+      } catch (error) {
+        console.error("Error fetching mood data:", error);
+      }
+    };
+
+    fetchMoodData();
   }, [patientId]);
 
   const handleDiagnosisBlur = async () => {
@@ -348,6 +459,69 @@ function PatientDetailContent({
         <button onClick={onClose} className={styles.closeButton}>
           Cerrar
         </button>
+      </div>
+
+      {/* Sección de Mood Tracker */}
+      <div className={styles.moodTrackerSection}>
+        <h2>Historial de Mood Tracker - Hoy</h2>
+
+        {moodData && moodData.length > 0 ? (
+          <div className={styles.moodTrackerChart}>
+            <ResponsiveContainer width="100%" height={400}>
+              <LineChart
+                data={moodData}
+                margin={{ top: 5, right: 30, left: 50, bottom: 5 }}
+              >
+                <CartesianGrid strokeDasharray="3 3" stroke="#e5e7eb" />
+                <XAxis
+                  dataKey="decimalTime"
+                  type="number"
+                  domain={[0, 24]}
+                  tickCount={25}
+                  interval={0}
+                  allowDataOverflow={true}
+                  tick={{ fontSize: 10 }}
+                  tickFormatter={(hour) => `${Math.floor(hour)}:00`}
+                />
+                <YAxis
+                  domain={[0, 100]}
+                  ticks={[0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100]}
+                  tick={{ fontSize: 12 }}
+                />
+                <Tooltip content={<CustomTooltip />} />
+                <Line
+                  type="linear"
+                  dataKey="score"
+                  stroke="#a78bfa"
+                  strokeWidth={2}
+                  connectNulls={true}
+                  dot={(props) => {
+                    const { cx, cy, payload } = props;
+                    // Solo renderizar punto si hay dato
+                    if (payload.score === null) {
+                      return null;
+                    }
+                    return (
+                      <circle
+                        cx={cx}
+                        cy={cy}
+                        r={6}
+                        fill={getColorFromScore(payload.score)}
+                        stroke="#fff"
+                        strokeWidth={2}
+                      />
+                    );
+                  }}
+                  isAnimationActive={false}
+                />
+              </LineChart>
+            </ResponsiveContainer>
+          </div>
+        ) : (
+          <p className={styles.noDataMessage}>
+            No hay registros de Mood Tracker para hoy.
+          </p>
+        )}
       </div>
     </div>
   );
