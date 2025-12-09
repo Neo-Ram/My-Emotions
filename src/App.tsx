@@ -5,6 +5,7 @@ import Dashboard from "./pages/Dashboard";
 import Pacientes from "./pages/Pacientes";
 import Recursos from "./pages/Recursos";
 import Tareas from "./pages/Tareas";
+import Configuracion from "./pages/Configuracion";
 function App() {
   return (
     <>
@@ -16,6 +17,7 @@ function App() {
           <Route path="Pacientes" element={<Pacientes />} />
           <Route path="Recursos" element={<Recursos />} />
           <Route path="Tareas" element={<Tareas />} />
+          <Route path="Configuracion" element={<Configuracion />} />
         </Route>
       </Routes>
     </>
