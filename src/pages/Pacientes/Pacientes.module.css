@@ -215,9 +215,8 @@
   padding-bottom: 15px;
   border-bottom: 1px solid #eee;
   display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  gap: 10px;
+  flex-direction: column;
+  gap: 8px;
 }
 
 .patientName {

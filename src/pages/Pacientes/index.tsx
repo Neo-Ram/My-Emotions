@@ -9,6 +9,7 @@ type GravedadType = "blue" | "yellow" | "orange" | "red" | "gray" | "todos";
 interface Paciente {
   id: string;
   nombre: string;
+  diagnosis: string | null;
   gravedad: "blue" | "yellow" | "orange" | "red" | "gray";
   tareasAsignadas: number;
   tareasCompletadas: number;
@@ -47,10 +48,10 @@ function Pacientes() {
       if (!user) return;
 
       try {
-        // Consultar asignaciones del psicólogo actual
+        // Consultar asignaciones del psicólogo actual incluyendo diagnosis
         const { data: assignments, error: assignmentsError } = await supabase
           .from("assignments")
-          .select("id, patient_id, created_at")
+          .select("id, patient_id, created_at, diagnosis")
           .eq("psychologist_id", user.id);
 
         if (assignmentsError) throw assignmentsError;
@@ -102,6 +103,7 @@ function Pacientes() {
           pacientesData.push({
             id: assignment.patient_id,
             nombre: userData.full_name || "Sin nombre",
+            diagnosis: assignment.diagnosis || null,
             gravedad: classification.type,
             tareasAsignadas: 0, // Será actualizado cuando tengas tabla de tareas
             tareasCompletadas: 0, // Será actualizado cuando tengas tabla de tareas
@@ -202,7 +204,6 @@ function Pacientes() {
       ) : filteredPacientes.length > 0 ? (
         <div className={styles.patientesList}>
           {filteredPacientes.map((paciente) => {
-            const classification = classifySentiment(paciente.sentimentScore);
             return (
               <div
                 key={paciente.id}
@@ -210,11 +211,11 @@ function Pacientes() {
               >
                 <div className={styles.patientHeader}>
                   <h3 className={styles.patientName}>{paciente.nombre}</h3>
-                  <span
-                    className={`${styles.badge} ${styles[paciente.gravedad]}`}
-                  >
-                    {classification.label}
-                  </span>
+                  {paciente.diagnosis && (
+                    <p className={styles.patientDescription}>
+                      {paciente.diagnosis}
+                    </p>
+                  )}
                 </div>
 
                 <div className={styles.patientStats}>
