@@ -128,6 +128,12 @@
   color: #fff;
 }
 
+.filterTabs button.gray.active {
+  background-color: #9ca3af;
+  border-color: #9ca3af;
+  color: #fff;
+}
+
 .patientesList {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
@@ -166,10 +172,52 @@
   border-left-color: #ef4444;
 }
 
+.patientCard.gray {
+  border-left-color: #9ca3af;
+}
+
+.badge {
+  display: inline-block;
+  padding: 4px 12px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.badge.blue {
+  background-color: #dbeafe;
+  color: #1e40af;
+}
+
+.badge.yellow {
+  background-color: #fef3c7;
+  color: #92400e;
+}
+
+.badge.orange {
+  background-color: #fed7aa;
+  color: #9a3412;
+}
+
+.badge.red {
+  background-color: #fee2e2;
+  color: #991b1b;
+}
+
+.badge.gray {
+  background-color: #e5e7eb;
+  color: #374151;
+}
+
 .patientHeader {
   margin-bottom: 15px;
   padding-bottom: 15px;
   border-bottom: 1px solid #eee;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 10px;
 }
 
 .patientName {

@@ -1,63 +1,125 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import styles from "./Pacientes.module.css";
 import DetailModal from "../../components/DetailModal";
+import { useAuth } from "../../context/AuthContext";
+import { supabase } from "../../services/supabaseClient";
 
-type GravedadType = "blue" | "yellow" | "orange" | "red" | "todos";
+type GravedadType = "blue" | "yellow" | "orange" | "red" | "gray" | "todos";
 
 interface Paciente {
-  id: number;
+  id: string;
   nombre: string;
-  descripcion: string;
-  gravedad: "blue" | "yellow" | "orange" | "red";
+  gravedad: "blue" | "yellow" | "orange" | "red" | "gray";
   tareasAsignadas: number;
   tareasCompletadas: number;
   recursosAsignados: number;
+  sentimentScore: number | null;
 }
 
+// Función para clasificar el sentiment score (1-100)
+const classifySentiment = (
+  averageScore: number | null
+): { label: string; type: "blue" | "yellow" | "orange" | "red" | "gray" } => {
+  if (averageScore === null) {
+    return { label: "Sin datos", type: "gray" };
+  }
+  if (averageScore >= 80) {
+    return { label: "Leve", type: "blue" };
+  } else if (averageScore >= 60) {
+    return { label: "Moderado", type: "yellow" };
+  } else if (averageScore >= 40) {
+    return { label: "Significativo", type: "orange" };
+  } else {
+    return { label: "Crítico", type: "red" };
+  }
+};
+
 function Pacientes() {
+  const { user } = useAuth();
   const [activeFilter, setActiveFilter] = useState<GravedadType>("todos");
   const [searchTerm, setSearchTerm] = useState("");
   const [isDetailModalOpen, setIsDetailModalOpen] = useState(false);
+  const [pacientes, setPacientes] = useState<Paciente[]>([]);
+  const [loading, setLoading] = useState(true);
 
-  // Datos de ejemplo
-  const pacientes: Paciente[] = [
-    {
-      id: 1,
-      nombre: "Juan Pérez",
-      descripcion: "Paciente con ansiedad leve",
-      gravedad: "blue",
-      tareasAsignadas: 5,
-      tareasCompletadas: 3,
-      recursosAsignados: 2,
-    },
-    {
-      id: 2,
-      nombre: "María López",
-      descripcion: "Paciente con estrés moderado",
-      gravedad: "yellow",
-      tareasAsignadas: 8,
-      tareasCompletadas: 6,
-      recursosAsignados: 4,
-    },
-    {
-      id: 3,
-      nombre: "Carlos García",
-      descripcion: "Paciente con depresión significativa",
-      gravedad: "orange",
-      tareasAsignadas: 10,
-      tareasCompletadas: 4,
-      recursosAsignados: 6,
-    },
-    {
-      id: 4,
-      nombre: "Ana Rodríguez",
-      descripcion: "Paciente en crisis emocional",
-      gravedad: "red",
-      tareasAsignadas: 7,
-      tareasCompletadas: 1,
-      recursosAsignados: 5,
-    },
-  ];
+  useEffect(() => {
+    const fetchPacientes = async () => {
+      if (!user) return;
+
+      try {
+        // Consultar asignaciones del psicólogo actual
+        const { data: assignments, error: assignmentsError } = await supabase
+          .from("assignments")
+          .select("id, patient_id, created_at")
+          .eq("psychologist_id", user.id);
+
+        if (assignmentsError) throw assignmentsError;
+
+        if (!assignments || assignments.length === 0) {
+          setPacientes([]);
+          setLoading(false);
+          return;
+        }
+
+        // Obtener detalles de cada paciente
+        const pacientesData: Paciente[] = [];
+
+        for (const assignment of assignments) {
+          // Obtener nombre del paciente de la tabla users
+          const { data: userData, error: userError } = await supabase
+            .from("users")
+            .select("full_name")
+            .eq("id", assignment.patient_id)
+            .single();
+
+          if (userError) {
+            console.error("Error fetching user:", userError);
+            continue;
+          }
+
+          // Obtener sentiment score promedio de la tabla mood_tracker
+          const { data: moodData, error: moodError } = await supabase
+            .from("mood_tracker")
+            .select("sentiment_score")
+            .eq("user_id", assignment.patient_id);
+
+          let averageScore: number | null = null;
+          if (!moodError && moodData && moodData.length > 0) {
+            const validScores = moodData.filter(
+              (m) => m.sentiment_score !== null
+            );
+            if (validScores.length > 0) {
+              averageScore =
+                validScores.reduce(
+                  (sum, m) => sum + (m.sentiment_score || 0),
+                  0
+                ) / validScores.length;
+            }
+          }
+
+          const classification = classifySentiment(averageScore);
+
+          pacientesData.push({
+            id: assignment.patient_id,
+            nombre: userData.full_name || "Sin nombre",
+            gravedad: classification.type,
+            tareasAsignadas: 0, // Será actualizado cuando tengas tabla de tareas
+            tareasCompletadas: 0, // Será actualizado cuando tengas tabla de tareas
+            recursosAsignados: 0, // Será actualizado cuando tengas tabla de recursos
+            sentimentScore: averageScore,
+          });
+        }
+
+        setPacientes(pacientesData);
+      } catch (error) {
+        console.error("Error fetching patients:", error);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchPacientes();
+  }, [user]);
 
   const filteredPacientes = pacientes.filter((paciente) => {
     const matchesSearch = paciente.nombre
@@ -82,7 +144,6 @@ function Pacientes() {
           value={searchTerm}
           onChange={(e) => setSearchTerm(e.target.value)}
         />
-        <button>➕ Agregar Paciente</button>
       </div>
 
       <div className={styles.filterTabs}>
@@ -91,6 +152,14 @@ function Pacientes() {
           onClick={() => setActiveFilter("todos")}
         >
           Todos
+        </button>
+        <button
+          className={`${styles.gray} ${
+            activeFilter === "gray" ? styles.active : ""
+          }`}
+          onClick={() => setActiveFilter("gray")}
+        >
+          ⚪ Sin datos
         </button>
         <button
           className={`${styles.blue} ${
@@ -126,44 +195,53 @@ function Pacientes() {
         </button>
       </div>
 
-      {filteredPacientes.length > 0 ? (
+      {loading ? (
+        <div className={styles.emptyState}>
+          <p>Cargando pacientes...</p>
+        </div>
+      ) : filteredPacientes.length > 0 ? (
         <div className={styles.patientesList}>
-          {filteredPacientes.map((paciente) => (
-            <div
-              key={paciente.id}
-              className={`${styles.patientCard} ${styles[paciente.gravedad]}`}
-            >
-              <div className={styles.patientHeader}>
-                <h3 className={styles.patientName}>{paciente.nombre}</h3>
-                <p className={styles.patientDescription}>
-                  {paciente.descripcion}
-                </p>
-              </div>
-
-              <div className={styles.patientStats}>
-                <div className={styles.statItem}>
-                  <span>📋</span>
-                  <span>
-                    {paciente.tareasCompletadas}/{paciente.tareasAsignadas}{" "}
-                    tareas completadas
+          {filteredPacientes.map((paciente) => {
+            const classification = classifySentiment(paciente.sentimentScore);
+            return (
+              <div
+                key={paciente.id}
+                className={`${styles.patientCard} ${styles[paciente.gravedad]}`}
+              >
+                <div className={styles.patientHeader}>
+                  <h3 className={styles.patientName}>{paciente.nombre}</h3>
+                  <span
+                    className={`${styles.badge} ${styles[paciente.gravedad]}`}
+                  >
+                    {classification.label}
                   </span>
                 </div>
-                <div className={styles.statItem}>
-                  <span>📚</span>
-                  <span>{paciente.recursosAsignados} recursos asignados</span>
+
+                <div className={styles.patientStats}>
+                  <div className={styles.statItem}>
+                    <span>📋</span>
+                    <span>
+                      {paciente.tareasCompletadas}/{paciente.tareasAsignadas}{" "}
+                      tareas completadas
+                    </span>
+                  </div>
+                  <div className={styles.statItem}>
+                    <span>📚</span>
+                    <span>{paciente.recursosAsignados} recursos asignados</span>
+                  </div>
+                </div>
+
+                <div className={styles.patientActions}>
+                  <button onClick={() => setIsDetailModalOpen(true)}>
+                    Ver detalles
+                  </button>
+                  <button onClick={() => setIsDetailModalOpen(true)}>
+                    Asignar Recursos
+                  </button>
                 </div>
               </div>
-
-              <div className={styles.patientActions}>
-                <button onClick={() => setIsDetailModalOpen(true)}>
-                  Ver detalles
-                </button>
-                <button onClick={() => setIsDetailModalOpen(true)}>
-                  Asignar Recursos
-                </button>
-              </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
       ) : (
         <div className={styles.emptyState}>
