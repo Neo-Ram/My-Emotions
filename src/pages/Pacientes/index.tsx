@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import styles from "./Pacientes.module.css";
 import DetailModal from "../../components/DetailModal";
+import PatientDetailContent from "../../components/PatientDetailContent";
 import { useAuth } from "../../context/AuthContext";
 import { supabase } from "../../services/supabaseClient";
 
@@ -40,6 +41,7 @@ function Pacientes() {
   const [activeFilter, setActiveFilter] = useState<GravedadType>("todos");
   const [searchTerm, setSearchTerm] = useState("");
   const [isDetailModalOpen, setIsDetailModalOpen] = useState(false);
+  const [selectedPatient, setSelectedPatient] = useState<Paciente | null>(null);
   const [pacientes, setPacientes] = useState<Paciente[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -233,7 +235,12 @@ function Pacientes() {
                 </div>
 
                 <div className={styles.patientActions}>
-                  <button onClick={() => setIsDetailModalOpen(true)}>
+                  <button
+                    onClick={() => {
+                      setSelectedPatient(paciente);
+                      setIsDetailModalOpen(true);
+                    }}
+                  >
                     Ver detalles
                   </button>
                   <button onClick={() => setIsDetailModalOpen(true)}>
@@ -255,10 +262,22 @@ function Pacientes() {
       {/* Modal dinamico para ver detalles o asignar recursos */}
       <DetailModal
         isOpen={isDetailModalOpen}
-        onClose={() => setIsDetailModalOpen(false)}
+        onClose={() => {
+          setIsDetailModalOpen(false);
+          setSelectedPatient(null);
+        }}
       >
-        <h2>Detalles del Paciente</h2>
-        <p>Pon aqui el formulario o contenido que necesites</p>
+        {selectedPatient && (
+          <PatientDetailContent
+            patientId={selectedPatient.id}
+            patientName={selectedPatient.nombre}
+            diagnosis={selectedPatient.diagnosis}
+            onClose={() => {
+              setIsDetailModalOpen(false);
+              setSelectedPatient(null);
+            }}
+          />
+        )}
       </DetailModal>
     </div>
   );
