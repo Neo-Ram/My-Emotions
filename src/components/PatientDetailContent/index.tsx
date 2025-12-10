@@ -61,6 +61,9 @@ function PatientDetailContent({
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [moodData, setMoodData] = useState<MoodEntry[]>([]);
+  const [monthlyData, setMonthlyData] = useState<any[]>([]);
+  const [currentMonthName, setCurrentMonthName] = useState("");
+  const [daysInCurrentMonth, setDaysInCurrentMonth] = useState(30);
 
   // Función para obtener el color basado en el score
   const getColorFromScore = (score: number): string => {
@@ -81,6 +84,9 @@ function PatientDetailContent({
   const CustomTooltip = ({ active, payload }: any) => {
     if (active && payload && payload.length) {
       const data = payload[0].payload;
+      const isDaily = data.displayTime !== undefined; // Daily data tiene displayTime
+      const label = isDaily ? `Hora: ${data.displayTime}` : `Día: ${data.day}`;
+
       return (
         <div
           style={{
@@ -90,9 +96,7 @@ function PatientDetailContent({
             borderRadius: "8px",
           }}
         >
-          <p style={{ fontWeight: "bold", margin: 0 }}>
-            Hora: {data.displayTime}
-          </p>
+          <p style={{ fontWeight: "bold", margin: 0 }}>{label}</p>
           <p style={{ margin: 0, color: getColorFromScore(data.score) }}>
             Score: {data.score}%
           </p>
@@ -215,6 +219,85 @@ function PatientDetailContent({
     };
 
     fetchMoodData();
+  }, [patientId]);
+
+  // Obtener datos del DIARIO (diary_entries) del mes actual
+  useEffect(() => {
+    const fetchMonthlyData = async () => {
+      try {
+        const today = new Date();
+        const currentMonth = today.getMonth();
+        const currentYear = today.getFullYear();
+
+        // Configurar textos
+        const monthName = today.toLocaleString("es-MX", { month: "long" });
+        setCurrentMonthName(
+          monthName.charAt(0).toUpperCase() + monthName.slice(1)
+        );
+
+        const lastDayOfCurrentMonth = new Date(
+          currentYear,
+          currentMonth + 1,
+          0
+        );
+        const totalDays = lastDayOfCurrentMonth.getDate();
+        setDaysInCurrentMonth(totalDays);
+
+        // Rango de fechas (UTC)
+        const firstDayStr = new Date(
+          currentYear,
+          currentMonth,
+          1
+        ).toISOString();
+        const lastDayStr = lastDayOfCurrentMonth.toISOString();
+
+        // CONSULTA A LA TABLA CORRECTA
+        const { data: entries, error } = await supabase
+          .from("diary_entries") // <--- Usamos tu tabla del diario
+          .select("created_at, sentiment_score")
+          .eq("user_id", patientId)
+          .gte("created_at", firstDayStr)
+          .lte("created_at", lastDayStr);
+
+        if (error) throw error;
+
+        // Agrupar por día
+        const groupedByDay: { [key: number]: number[] } = {};
+
+        if (entries) {
+          entries.forEach((entry) => {
+            const date = new Date(entry.created_at);
+            const day = date.getDate(); // Extraemos el día (1-31)
+
+            if (!groupedByDay[day]) groupedByDay[day] = [];
+            groupedByDay[day].push(entry.sentiment_score);
+          });
+        }
+
+        // Rellenar el array COMPLETO del 1 al 31 (para forzar el eje X)
+        const monthlyArray = [];
+        for (let day = 1; day <= totalDays; day++) {
+          const scores = groupedByDay[day] || [];
+
+          // Promedio o null
+          const avgScore =
+            scores.length > 0
+              ? Math.round(scores.reduce((a, b) => a + b, 0) / scores.length)
+              : null;
+
+          monthlyArray.push({
+            day: day,
+            score: avgScore,
+          });
+        }
+
+        setMonthlyData(monthlyArray);
+      } catch (error) {
+        console.error("Error fetching monthly data:", error);
+      }
+    };
+
+    fetchMonthlyData();
   }, [patientId]);
 
   const handleDiagnosisBlur = async () => {
@@ -577,7 +660,70 @@ function PatientDetailContent({
             }}
             onBlur={handleRecommendationBlur}
             placeholder="Escribe una recomendación basada en el análisis del mood tracker..."
+            spellCheck="false"
           />
+        </div>
+
+        <div className={styles.moodTrackerSection}>
+          <h3 className={styles.sectionTitle}>Historial Diario</h3>
+
+          <div className={styles.moodTrackerChart}>
+            <ResponsiveContainer width="100%" height={400}>
+              <LineChart
+                data={monthlyData}
+                margin={{ top: 10, right: 30, left: 20, bottom: 20 }}
+              >
+                <CartesianGrid strokeDasharray="3 3" stroke="#e5e7eb" />
+
+                <XAxis
+                  dataKey="day"
+                  type="number"
+                  domain={[1, daysInCurrentMonth]}
+                  tickCount={daysInCurrentMonth}
+                  interval={0}
+                  allowDataOverflow={true}
+                  tick={{ fontSize: 10 }}
+                  label={{
+                    value: currentMonthName,
+                    position: "insideBottom",
+                    offset: -5,
+                    style: { fontWeight: "bold", fill: "#666" },
+                  }}
+                />
+
+                <YAxis
+                  domain={[0, 100]}
+                  ticks={[0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100]}
+                  tick={{ fontSize: 10 }}
+                />
+
+                <Tooltip content={<CustomTooltip />} />
+
+                <Line
+                  type="monotone"
+                  dataKey="score"
+                  stroke="#a78bfa"
+                  strokeWidth={3}
+                  connectNulls={true}
+                  dot={(props) => {
+                    const { cx, cy, payload } = props;
+                    if (payload.score === null) return null;
+                    return (
+                      <circle
+                        cx={cx}
+                        cy={cy}
+                        r={5}
+                        fill={getColorFromScore(payload.score)}
+                        stroke="#fff"
+                        strokeWidth={2}
+                      />
+                    );
+                  }}
+                  activeDot={{ r: 7 }}
+                />
+              </LineChart>
+            </ResponsiveContainer>
+          </div>
         </div>
       </div>
     </div>
