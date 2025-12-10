@@ -48,6 +48,8 @@ function PatientDetailContent({
   const { user } = useAuth();
   const [diagnosis, setDiagnosis] = useState(initialDiagnosis || "");
   const [diagnosisDirty, setDiagnosisDirty] = useState(false);
+  const [recommendation, setRecommendation] = useState("");
+  const [recommendationDirty, setRecommendationDirty] = useState(false);
   const [stats, setStats] = useState<PatientStats>({
     stat_sleep: 50,
     stat_anxiety: 50,
@@ -133,6 +135,25 @@ function PatientDetailContent({
           setStats(statsObj);
           setNotes(statsData.notes || "");
         }
+
+        // Obtener la recomendación desde assignments
+        if (user?.id) {
+          const { data: assignmentData, error: assignmentError } =
+            await supabase
+              .from("assignments")
+              .select("recommendation")
+              .eq("psychologist_id", user.id)
+              .eq("patient_id", patientId)
+              .single();
+
+          if (assignmentError && assignmentError.code !== "PGRST116") {
+            throw assignmentError;
+          }
+
+          if (assignmentData?.recommendation) {
+            setRecommendation(assignmentData.recommendation);
+          }
+        }
       } catch (error) {
         console.error("Error fetching patient stats:", error);
       } finally {
@@ -141,7 +162,7 @@ function PatientDetailContent({
     };
 
     fetchPatientStats();
-  }, [patientId]);
+  }, [patientId, user?.id]);
 
   // Obtener datos del mood tracker del día de hoy
   useEffect(() => {
@@ -212,6 +233,25 @@ function PatientDetailContent({
     } catch (error) {
       console.error("Error updating diagnosis:", error);
       alert("Error al actualizar el diagnóstico");
+    }
+  };
+
+  const handleRecommendationBlur = async () => {
+    if (!recommendationDirty) return;
+
+    try {
+      // Actualizar la recomendación en la tabla assignments
+      const { error } = await supabase
+        .from("assignments")
+        .update({ recommendation })
+        .eq("patient_id", patientId);
+
+      if (error) throw error;
+
+      setRecommendationDirty(false);
+    } catch (error) {
+      console.error("Error updating recommendation:", error);
+      alert("Error al actualizar la recomendación");
     }
   };
 
@@ -522,6 +562,23 @@ function PatientDetailContent({
             No hay registros de Mood Tracker para hoy.
           </p>
         )}
+
+        <div className={styles.recommendationSection}>
+          <label htmlFor="recommendation" className={styles.label}>
+            Recomendación para el paciente:
+          </label>
+          <textarea
+            id="recommendation"
+            className={styles.recommendationInput}
+            value={recommendation}
+            onChange={(e) => {
+              setRecommendation(e.target.value);
+              setRecommendationDirty(true);
+            }}
+            onBlur={handleRecommendationBlur}
+            placeholder="Escribe una recomendación basada en el análisis del mood tracker..."
+          />
+        </div>
       </div>
     </div>
   );

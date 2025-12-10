@@ -263,3 +263,35 @@
   font-size: 14px;
   text-align: center;
 }
+
+.recommendationSection {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 20px;
+  margin-bottom: 15px;
+}
+
+.recommendationSection label {
+  color: #3a3a3a;
+  font-weight: 500;
+  font-size: 14px;
+}
+
+.recommendationInput {
+  padding: 10px 12px;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  font-size: 14px;
+  font-family: inherit;
+  resize: vertical;
+  min-height: 100px;
+  color: #3a3a3a;
+  transition: border-color 0.3s ease;
+}
+
+.recommendationInput:focus {
+  outline: none;
+  border-color: #3a3a3a;
+  box-shadow: 0 0 0 3px rgba(58, 58, 58, 0.1);
+}
