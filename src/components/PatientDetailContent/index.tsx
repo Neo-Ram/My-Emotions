@@ -254,21 +254,20 @@ function PatientDetailContent({
         const totalDays = lastDayOfCurrentMonth.getDate();
         setDaysInCurrentMonth(totalDays);
 
-        // Rango de fechas (UTC)
-        const firstDayStr = new Date(
-          currentYear,
-          currentMonth,
-          1
-        ).toISOString();
-        const lastDayStr = lastDayOfCurrentMonth.toISOString();
+        // Definimos las fechas en formato texto simple YYYY-MM-DD
+        // Esto es clave porque tu columna entry_date es tipo DATE, no TIMESTAMP
+        const firstDayStr = new Date(currentYear, currentMonth, 1)
+          .toISOString()
+          .split("T")[0];
+        const lastDayStr = lastDayOfCurrentMonth.toISOString().split("T")[0];
 
-        // CONSULTA A LA TABLA CORRECTA
+        // --- CAMBIO CLAVE AQUÍ ---
         const { data: entries, error } = await supabase
-          .from("diary_entries") // <--- Usamos tu tabla del diario
-          .select("created_at, sentiment_score")
+          .from("diary_entries")
+          .select("entry_date, sentiment_score") // Pedimos entry_date en vez de created_at
           .eq("user_id", patientId)
-          .gte("created_at", firstDayStr)
-          .lte("created_at", lastDayStr);
+          .gte("entry_date", firstDayStr) // Filtramos por la fecha del diario
+          .lte("entry_date", lastDayStr);
 
         if (error) throw error;
 
@@ -277,20 +276,20 @@ function PatientDetailContent({
 
         if (entries) {
           entries.forEach((entry) => {
-            const date = new Date(entry.created_at);
-            const day = date.getDate(); // Extraemos el día (1-31)
+            // entry.entry_date viene como "2025-12-05"
+            // Le agregamos "T00:00" para que el new Date no se confunda con la zona horaria
+            const date = new Date(entry.entry_date + "T00:00:00");
+            const day = date.getDate();
 
             if (!groupedByDay[day]) groupedByDay[day] = [];
             groupedByDay[day].push(entry.sentiment_score);
           });
         }
 
-        // Rellenar el array COMPLETO del 1 al 31 (para forzar el eje X)
+        // Rellenar array
         const monthlyArray = [];
         for (let day = 1; day <= totalDays; day++) {
           const scores = groupedByDay[day] || [];
-
-          // Promedio o null
           const avgScore =
             scores.length > 0
               ? Math.round(scores.reduce((a, b) => a + b, 0) / scores.length)
@@ -405,7 +404,7 @@ function PatientDetailContent({
 
       {/* Sección de diagnóstico */}
       <div className={styles.diagnosisSection}>
-        <label>Diagnóstico:</label>
+        <label style={{ fontWeight: "bold" }}>Diagnóstico:</label>
         <textarea
           value={diagnosis}
           onChange={(e) => {
@@ -572,7 +571,7 @@ function PatientDetailContent({
 
       {/* Sección de Notas */}
       <div className={styles.section}>
-        <label>Notas Generales:</label>
+        <label style={{ fontWeight: "bold" }}>Notas Generales:</label>
         <textarea
           value={notes}
           onChange={(e) => setNotes(e.target.value)}
@@ -658,7 +657,11 @@ function PatientDetailContent({
         )}
 
         <div className={styles.recommendationSection}>
-          <label htmlFor="recommendation" className={styles.label}>
+          <label
+            htmlFor="recommendation"
+            className={styles.label}
+            style={{ fontWeight: "bold" }}
+          >
             Recomendación para el paciente:
           </label>
           <textarea
