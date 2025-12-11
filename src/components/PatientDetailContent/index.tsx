@@ -64,6 +64,7 @@ function PatientDetailContent({
   const [monthlyData, setMonthlyData] = useState<any[]>([]);
   const [currentMonthName, setCurrentMonthName] = useState("");
   const [daysInCurrentMonth, setDaysInCurrentMonth] = useState(30);
+  const [criticalEntries, setCriticalEntries] = useState<any[]>([]);
 
   // Función para obtener el color basado en el score
   const getColorFromScore = (score: number): string => {
@@ -308,6 +309,29 @@ function PatientDetailContent({
     };
 
     fetchMonthlyData();
+  }, [patientId]);
+
+  // Obtener entradas críticas del diario (score <= 20)
+  useEffect(() => {
+    const fetchCriticalEntries = async () => {
+      try {
+        const { data: entries, error } = await supabase
+          .from("diary_entries")
+          .select("id, entry_date, title, content, sentiment_score")
+          .eq("user_id", patientId)
+          .lte("sentiment_score", 20)
+          .order("entry_date", { ascending: false })
+          .limit(10); // Límite de 10 entradas críticas más recientes
+
+        if (error) throw error;
+
+        setCriticalEntries(entries || []);
+      } catch (error) {
+        console.error("Error fetching critical entries:", error);
+      }
+    };
+
+    fetchCriticalEntries();
   }, [patientId]);
 
   const handleDiagnosisBlur = async () => {
@@ -738,6 +762,48 @@ function PatientDetailContent({
               </LineChart>
             </ResponsiveContainer>
           </div>
+
+          {/* Entradas Críticas */}
+          {criticalEntries.length > 0 && (
+            <div className={styles.criticalEntriesSection}>
+              <h3 className={styles.criticalTitle}>
+                ⚠️ Entradas Críticas (Score ≤ 20%)
+              </h3>
+              <div className={styles.entriesList}>
+                {criticalEntries.map((entry) => (
+                  <div key={entry.id} className={styles.entryCard}>
+                    <div className={styles.entryHeader}>
+                      <h4 className={styles.entryTitle}>
+                        {entry.title || "Sin título"}
+                      </h4>
+                      <span className={styles.entryDate}>
+                        {new Date(entry.entry_date).toLocaleDateString(
+                          "es-MX",
+                          {
+                            year: "numeric",
+                            month: "short",
+                            day: "numeric",
+                          }
+                        )}
+                      </span>
+                    </div>
+                    <p className={styles.entryContent}>{entry.content}</p>
+                    <div className={styles.entryScore}>
+                      <span className={styles.scoreLabel}>Score:</span>
+                      <span
+                        className={styles.scoreValue}
+                        style={{
+                          color: getColorFromScore(entry.sentiment_score),
+                        }}
+                      >
+                        {entry.sentiment_score}%
+                      </span>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
         </div>
       </div>
     </div>

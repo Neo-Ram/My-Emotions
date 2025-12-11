@@ -302,3 +302,81 @@
   font-size: 24px;
   font-weight: 600;
 }
+
+.criticalEntriesSection {
+  margin-top: 25px;
+  padding: 15px;
+  background-color: #fff5f5;
+  border-left: 4px solid #ff0000;
+  border-radius: 8px;
+}
+
+.criticalTitle {
+  margin: 0 0 15px 0;
+  color: #ff0000;
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.entriesList {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.entryCard {
+  background-color: #fff;
+  border: 1px solid #ffcccc;
+  border-radius: 6px;
+  padding: 12px;
+  transition: box-shadow 0.3s ease;
+}
+
+.entryCard:hover {
+  box-shadow: 0 2px 8px rgba(255, 0, 0, 0.15);
+}
+
+.entryHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 8px;
+  gap: 10px;
+}
+
+.entryTitle {
+  margin: 0;
+  color: #3a3a3a;
+  font-size: 16px;
+  font-weight: 600;
+  flex: 1;
+}
+
+.entryDate {
+  color: #999;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.entryContent {
+  margin: 0 0 8px 0;
+  color: #555;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.entryScore {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+}
+
+.scoreLabel {
+  color: #999;
+  font-weight: 500;
+}
+
+.scoreValue {
+  font-weight: 600;
+}
