@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import styles from "./Pacientes.module.css";
 import DetailModal from "../../components/DetailModal";
 import PatientDetailContent from "../../components/PatientDetailContent";
+import AssignmentModal from "../../components/AssignmentModal";
 import { useAuth } from "../../context/AuthContext";
 import { supabase } from "../../services/supabaseClient";
 
@@ -41,6 +42,7 @@ function Pacientes() {
   const [activeFilter, setActiveFilter] = useState<GravedadType>("todos");
   const [searchTerm, setSearchTerm] = useState("");
   const [isDetailModalOpen, setIsDetailModalOpen] = useState(false);
+  const [isAssignmentModalOpen, setIsAssignmentModalOpen] = useState(false);
   const [selectedPatient, setSelectedPatient] = useState<Paciente | null>(null);
   const [pacientes, setPacientes] = useState<Paciente[]>([]);
   const [loading, setLoading] = useState(true);
@@ -100,6 +102,33 @@ function Pacientes() {
             }
           }
 
+          // Obtener tareas asignadas y completadas
+          const { data: assignedTasks, error: tasksError } = await supabase
+            .from("patient_assigned_tasks")
+            .select("id, is_completed")
+            .eq("patient_id", assignment.patient_id);
+
+          let tareasAsignadas = 0;
+          let tareasCompletadas = 0;
+          if (!tasksError && assignedTasks) {
+            tareasAsignadas = assignedTasks.length;
+            tareasCompletadas = assignedTasks.filter(
+              (t) => t.is_completed
+            ).length;
+          }
+
+          // Obtener recursos asignados
+          const { data: assignedResources, error: resourcesError } =
+            await supabase
+              .from("patient_assigned_resources")
+              .select("id")
+              .eq("patient_id", assignment.patient_id);
+
+          let recursosAsignados = 0;
+          if (!resourcesError && assignedResources) {
+            recursosAsignados = assignedResources.length;
+          }
+
           const classification = classifySentiment(averageScore);
 
           pacientesData.push({
@@ -107,9 +136,9 @@ function Pacientes() {
             nombre: userData.full_name || "Sin nombre",
             diagnosis: assignment.diagnosis || null,
             gravedad: classification.type,
-            tareasAsignadas: 0, // Será actualizado cuando tengas tabla de tareas
-            tareasCompletadas: 0, // Será actualizado cuando tengas tabla de tareas
-            recursosAsignados: 0, // Será actualizado cuando tengas tabla de recursos
+            tareasAsignadas,
+            tareasCompletadas,
+            recursosAsignados,
             sentimentScore: averageScore,
           });
         }
@@ -243,7 +272,12 @@ function Pacientes() {
                   >
                     Ver detalles
                   </button>
-                  <button onClick={() => setIsDetailModalOpen(true)}>
+                  <button
+                    onClick={() => {
+                      setSelectedPatient(paciente);
+                      setIsAssignmentModalOpen(true);
+                    }}
+                  >
                     Asignar Recursos
                   </button>
                 </div>
@@ -279,6 +313,118 @@ function Pacientes() {
           />
         )}
       </DetailModal>
+
+      {/* Modal para asignar tareas y recursos */}
+      {selectedPatient && (
+        <AssignmentModal
+          isOpen={isAssignmentModalOpen}
+          patientId={selectedPatient.id}
+          patientName={selectedPatient.nombre}
+          onClose={() => {
+            setIsAssignmentModalOpen(false);
+          }}
+          onSave={() => {
+            // Recargar pacientes para actualizar contadores
+            const fetchPacientes = async () => {
+              if (!user) return;
+
+              try {
+                const { data: assignments, error: assignmentsError } =
+                  await supabase
+                    .from("assignments")
+                    .select("id, patient_id, created_at, diagnosis")
+                    .eq("psychologist_id", user.id);
+
+                if (assignmentsError) throw assignmentsError;
+
+                if (!assignments || assignments.length === 0) {
+                  setPacientes([]);
+                  return;
+                }
+
+                const pacientesData: Paciente[] = [];
+
+                for (const assignment of assignments) {
+                  const { data: userData, error: userError } = await supabase
+                    .from("users")
+                    .select("full_name")
+                    .eq("id", assignment.patient_id)
+                    .single();
+
+                  if (userError) {
+                    console.error("Error fetching user:", userError);
+                    continue;
+                  }
+
+                  const { data: moodData, error: moodError } = await supabase
+                    .from("mood_tracker")
+                    .select("sentiment_score")
+                    .eq("user_id", assignment.patient_id);
+
+                  let averageScore: number | null = null;
+                  if (!moodError && moodData && moodData.length > 0) {
+                    const validScores = moodData.filter(
+                      (m) => m.sentiment_score !== null
+                    );
+                    if (validScores.length > 0) {
+                      averageScore =
+                        validScores.reduce(
+                          (sum, m) => sum + (m.sentiment_score || 0),
+                          0
+                        ) / validScores.length;
+                    }
+                  }
+
+                  const { data: assignedTasks, error: tasksError } =
+                    await supabase
+                      .from("patient_assigned_tasks")
+                      .select("id, is_completed")
+                      .eq("patient_id", assignment.patient_id);
+
+                  let tareasAsignadas = 0;
+                  let tareasCompletadas = 0;
+                  if (!tasksError && assignedTasks) {
+                    tareasAsignadas = assignedTasks.length;
+                    tareasCompletadas = assignedTasks.filter(
+                      (t) => t.is_completed
+                    ).length;
+                  }
+
+                  const { data: assignedResources, error: resourcesError } =
+                    await supabase
+                      .from("patient_assigned_resources")
+                      .select("id")
+                      .eq("patient_id", assignment.patient_id);
+
+                  let recursosAsignados = 0;
+                  if (!resourcesError && assignedResources) {
+                    recursosAsignados = assignedResources.length;
+                  }
+
+                  const classification = classifySentiment(averageScore);
+
+                  pacientesData.push({
+                    id: assignment.patient_id,
+                    nombre: userData.full_name || "Sin nombre",
+                    diagnosis: assignment.diagnosis || null,
+                    gravedad: classification.type,
+                    tareasAsignadas,
+                    tareasCompletadas,
+                    recursosAsignados,
+                    sentimentScore: averageScore,
+                  });
+                }
+
+                setPacientes(pacientesData);
+              } catch (error) {
+                console.error("Error fetching patients:", error);
+              }
+            };
+
+            fetchPacientes();
+          }}
+        />
+      )}
     </div>
   );
 }

@@ -72,6 +72,36 @@ function Dashboard() {
 
         const newCount = newPacientes?.length || 0;
 
+        // Consultar tareas completadas y pendientes
+        const { data: allTasks, error: tasksError } = await supabase
+          .from("patient_assigned_tasks")
+          .select("id, is_completed, patient_id")
+          .in("patient_id", assignments?.map((a) => a.patient_id) || []);
+
+        let completedTasks = 0;
+        let pendingTasks = 0;
+
+        if (!tasksError && allTasks) {
+          completedTasks = allTasks.filter((t) => t.is_completed).length;
+          pendingTasks = allTasks.filter((t) => !t.is_completed).length;
+        }
+
+        // Consultar recursos asignados en los últimos 7 días
+        const sevenDaysAgo = new Date();
+        sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 7);
+
+        const { data: recentResources, error: resourcesError } = await supabase
+          .from("patient_assigned_resources")
+          .select("id")
+          .gte("assigned_at", sevenDaysAgo.toISOString());
+
+        const recentResourcesCount = recentResources?.length || 0;
+
+        // Calcular progreso de tareas
+        const totalTasks = completedTasks + pendingTasks;
+        const progressPercentage =
+          totalTasks > 0 ? Math.round((completedTasks / totalTasks) * 100) : 0;
+
         // Actualizar stats con datos reales
         const updatedStats: StatCard[] = [
           {
@@ -84,19 +114,24 @@ function Dashboard() {
           },
           {
             label: "Tareas Completadas",
-            value: "156",
-            description: "92% de progreso",
+            value: completedTasks.toString(),
+            description: `${progressPercentage}% de progreso`,
             type: "success",
           },
           {
             label: "Tareas Pendientes",
-            value: "18",
-            description: "3 urgentes",
+            value: pendingTasks.toString(),
+            description:
+              pendingTasks > 0
+                ? `${Math.min(pendingTasks, 3)} ${
+                    pendingTasks === 1 ? "urgente" : "urgentes"
+                  }`
+                : "Todas completadas",
             type: "warning",
           },
           {
             label: "Recursos Asignados",
-            value: "47",
+            value: recentResourcesCount.toString(),
             description: "En los últimos 7 días",
             type: "danger",
           },
