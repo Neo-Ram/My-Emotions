@@ -172,13 +172,24 @@ function PatientDetailContent({
   useEffect(() => {
     const fetchMoodData = async () => {
       try {
-        const today = new Date().toISOString().split("T")[0];
+        const today = new Date();
+        const todayStart = new Date(
+          today.getFullYear(),
+          today.getMonth(),
+          today.getDate()
+        ).toISOString();
+        const todayEnd = new Date(
+          today.getFullYear(),
+          today.getMonth(),
+          today.getDate() + 1
+        ).toISOString();
 
         const { data: moodEntries, error: moodError } = await supabase
           .from("mood_tracker")
           .select("created_at, sentiment_score, reason")
           .eq("user_id", patientId)
-          .eq("created_at_date", today)
+          .gte("created_at", todayStart)
+          .lt("created_at", todayEnd)
           .order("created_at", { ascending: true });
 
         if (moodError) throw moodError;
