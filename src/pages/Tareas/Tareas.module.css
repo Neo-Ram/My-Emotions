@@ -104,35 +104,6 @@
   border-color: #3a3a3a;
 }
 
-.tasksList {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-  gap: 20px;
-}
-
-.filterTabs button {
-  background-color: #fff;
-  border: 1px solid #ccc;
-  border-radius: 20px;
-  padding: 8px 16px;
-  color: #3a3a3a;
-  cursor: pointer;
-  transition: all 0.3s ease;
-  font-size: 14px;
-  font-weight: 500;
-}
-
-.filterTabs button:hover {
-  background-color: #f1f1f1;
-  border-color: #3a3a3a;
-}
-
-.filterTabs button.active {
-  background-color: #3a3a3a;
-  color: #fff;
-  border-color: #3a3a3a;
-}
-
 .filterTabs button.blue.active {
   background-color: #3b82f6;
   border-color: #3b82f6;
@@ -187,12 +158,11 @@
 
 .taskHeader {
   margin-bottom: 15px;
-  padding-bottom: 15px;
-  border-bottom: 1px solid #eee;
+  flex: 1;
 }
 
 .taskTitle {
-  margin: 0 0 5px 0;
+  margin: 0 0 8px 0;
   color: #3a3a3a;
   font-size: 18px;
   font-weight: 600;
@@ -205,13 +175,20 @@
   line-height: 1.4;
 }
 
+.taskFooter {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 15px;
+  min-height: 28px;
+}
+
 .taskStatus {
   display: inline-block;
   padding: 4px 12px;
   border-radius: 12px;
   font-size: 12px;
   font-weight: 600;
-  margin-top: 8px;
 }
 
 .taskStatus.recomendada {
@@ -262,4 +239,246 @@
 
 .emptyState p {
   font-size: 16px;
+}
+
+/* Estilos del formulario */
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.modalHeader {
+  margin-bottom: 25px;
+  padding-bottom: 15px;
+  border-bottom: 2px solid #f0f0f0;
+}
+
+.modalHeader h2 {
+  margin: 0 0 8px 0;
+  color: #3a3a3a;
+  font-size: 24px;
+  font-weight: 600;
+}
+
+.modalHeader p {
+  margin: 0;
+  color: #666;
+  font-size: 14px;
+}
+
+.formGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.formGroup label {
+  font-weight: 600;
+  color: #3a3a3a;
+  font-size: 14px;
+}
+
+.formGroup input,
+.formGroup textarea {
+  padding: 12px;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  font-size: 14px;
+  font-family: inherit;
+  transition: all 0.3s ease;
+  color: #3a3a3a;
+}
+
+.formGroup input:focus,
+.formGroup textarea:focus {
+  outline: none;
+  border-color: #3a3a3a;
+  box-shadow: 0 0 0 3px rgba(58, 58, 58, 0.1);
+}
+
+.formGroup textarea {
+  resize: vertical;
+  line-height: 1.5;
+  min-height: 100px;
+}
+
+.priorityOptions {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+}
+
+.priorityLabel {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 12px;
+  border: 2px solid #ddd;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  background-color: #fff;
+  font-size: 14px;
+  font-weight: 500;
+  color: #3a3a3a;
+}
+
+.priorityLabel input[type="radio"] {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 20px;
+  height: 20px;
+  border: 2px solid #ddd;
+  border-radius: 50%;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  background-color: #fff;
+  flex-shrink: 0;
+}
+
+.priorityLabel input[type="radio"]:checked {
+  background-color: #3a3a3a;
+  border-color: #3a3a3a;
+  box-shadow: inset 0 0 0 4px #fff;
+}
+
+.priorityLabel span {
+  flex: 1;
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.priorityLabel:hover {
+  border-color: #3a3a3a;
+  background-color: #f9f9f9;
+}
+
+.priorityLabel.active {
+  border-color: #3a3a3a;
+  background-color: #f9f9f9;
+}
+
+.formActions {
+  display: flex;
+  gap: 12px;
+  justify-content: flex-end;
+  margin-top: 20px;
+  padding-top: 15px;
+  border-top: 1px solid #f0f0f0;
+}
+
+.submitBtn {
+  padding: 12px 28px;
+  border: none;
+  border-radius: 8px;
+  background-color: #3a3a3a;
+  color: white;
+  font-weight: 600;
+  font-size: 14px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.submitBtn:hover:not(:disabled) {
+  background-color: #2a2a2a;
+  box-shadow: 0 4px 12px rgba(58, 58, 58, 0.2);
+}
+
+.submitBtn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.cancelBtn {
+  padding: 12px 28px;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  background-color: #fff;
+  color: #3a3a3a;
+  font-weight: 600;
+  font-size: 14px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.cancelBtn:hover {
+  border-color: #3a3a3a;
+  background-color: #f9f9f9;
+}
+
+.tasksList {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 20px;
+  margin-top: 20px;
+}
+
+.taskCard {
+  background-color: #fff;
+  border-radius: 10px;
+  padding: 20px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  transition: all 0.3s ease;
+  border-left: 4px solid #3a3a3a;
+}
+
+.taskCard:hover {
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
+  transform: translateY(-2px);
+}
+
+.taskCard.recomendada {
+  border-left-color: #0066ff;
+}
+
+.taskCard.obligatoria {
+  border-left-color: #ffaa00;
+}
+
+.taskCard.critica {
+  border-left-color: #ff4444;
+}
+
+.taskHeader {
+  margin-bottom: 15px;
+}
+
+.taskTitle {
+  margin: 0 0 8px 0;
+  color: #3a3a3a;
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.taskDescription {
+  margin: 0 0 12px 0;
+  color: #666;
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.taskStatus {
+  display: inline-block;
+  padding: 4px 12px;
+  border-radius: 20px;
+  font-size: 13px;
+  font-weight: 600;
+  background-color: #f1f1f1;
+  color: #3a3a3a;
+}
+
+.taskCard.recomendada .taskStatus {
+  background-color: rgba(0, 102, 255, 0.1);
+  color: #0066ff;
+}
+
+.taskCard.obligatoria .taskStatus {
+  background-color: rgba(255, 170, 0, 0.1);
+  color: #ff8800;
+}
+
+.taskCard.critica .taskStatus {
+  background-color: rgba(255, 68, 68, 0.1);
+  color: #ff4444;
 }
